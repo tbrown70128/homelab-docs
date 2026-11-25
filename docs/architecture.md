@@ -46,7 +46,7 @@ Large files are copied to the media drive over SFTP, which uses the same key-onl
 | Netdata | Host metrics | Docker | `.home` name |
 | MySpeed | Internet speed tests | Docker | `.home` name |
 | Homepage | Dashboard for the whole lab | Docker | `.home` name |
-| Backrest | Scheduled restic backups and their web interface | Docker | LAN |
+| Backrest | Scheduled restic backups and their web interface | Docker | `.home` name |
 
 ## Reserved ports on the lab server
 
