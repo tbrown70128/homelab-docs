@@ -2,7 +2,7 @@
 
 ## Addressing
 
-The lab server has a static DHCP reservation on the mesh router, so its address never changes. Examples in this repo use `192.168.x.10` for the server.
+The lab server, the Raspberry Pi, and the Home Assistant VM each have a DHCP reservation on the mesh router, so their addresses never change. The Home Assistant reservation matters because the NFS backup share is limited to that one address. Examples in this repo use `192.168.x.10` for the server.
 
 Everything shares one flat LAN, including servers, computers, and smart home devices. I tried a separate network for smart home devices before and it was never stable, so I went back to a single network. Trying again with a more careful plan is on the [roadmap](roadmap.md).
 
@@ -22,7 +22,11 @@ flowchart LR
 
 ## Secondary DNS and its trade-off
 
-The router currently hands out a public resolver as the secondary. That keeps the network working when the Pi-hole is down, but any device that falls back to it skips filtering and local names. The plan is to bring the Raspberry Pi 4 back as a second Pi-hole, keep it in sync with Pi-hole's Teleporter export and import, and make it the secondary.
+The router hands out the server's Pi-hole as primary and a second Pi-hole on the Raspberry Pi 4 as secondary. Each one resolves through its own local Unbound, so neither depends on the other or on a third-party resolver.
+
+`nebula-sync` runs on the server and pushes a full Teleporter sync (blocklists, groups, clients, and local DNS records) from the primary to the Pi every hour, then rebuilds gravity there. Make changes on the primary only, because the next sync overwrites changes made on the Pi.
+
+The trade-off: if both Pi-holes are down, devices have no DNS at all, instead of falling back to an unfiltered public resolver. I accepted that, because the two run on separate hardware.
 
 ## Local names
 

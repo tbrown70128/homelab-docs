@@ -19,9 +19,10 @@ I spent 12 years running aviation ground operations, where compliance, documente
 | Reverse proxy | Nginx Proxy Manager with internal `.home` names |
 | Remote access | Tailscale (subnet router, exit node, Tailscale Serve). No router port forwards |
 | Monitoring | Uptime Kuma, Netdata, Homepage dashboard |
-| Secondary node | Raspberry Pi 4, offline while a replacement drive ships |
+| Backups | Backrest (restic) to an external drive, mirrored nightly to the Raspberry Pi |
+| Secondary node | Raspberry Pi 4: second Pi-hole and a nightly copy of the backups |
 
-Self-hosted services: Home Assistant, Jellyfin, Immich, Nextcloud, Vaultwarden, Actual Budget, Mealie, Uptime Kuma, Netdata, MySpeed, and Homepage.
+Self-hosted services: Home Assistant, Jellyfin, Immich, Nextcloud, Vaultwarden, Actual Budget, Paperless-ngx, Mealie, Uptime Kuma, Netdata, MySpeed, Backrest, and Homepage.
 
 ## Documentation map
 
@@ -68,4 +69,4 @@ Real IP addresses, domain names, hostnames, tokens, API keys, and anything about
 
 ## Status
 
-Actively maintained. The Raspberry Pi 4 is offline until its replacement drive arrives, and a planned secondary DNS node depends on it. See the [roadmap](docs/roadmap.md).
+Actively maintained. The Raspberry Pi 4 is back as the secondary DNS node and holds a second copy of the backups. The next priorities are a full restore drill and a copy outside the house. See the [roadmap](docs/roadmap.md).

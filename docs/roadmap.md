@@ -4,17 +4,20 @@ Work I know needs doing, roughly in priority order. Each item links to the contr
 
 | Priority | Item | Why it matters | Control |
 | --- | --- | --- | --- |
-| 1 | Add a second copy of photos and documents on separate storage | One drive failure should not mean data loss. Aim for a 3-2-1 style backup | 10 |
-| 2 | Write a restore runbook and run a full restore drill | Decrypting a backup has been tested. A backup is only fully proven when a restore into a working service succeeds | 10 |
-| 3 | Bring the Raspberry Pi 4 back as a second Pi-hole | Removes the unfiltered fallback and gives DNS redundancy | 12 |
-| 4 | Sync the two Pi-holes with Teleporter and document the process | Keeps blocklists, groups, and local names identical | 12 |
-| 5 | Add a DNS health monitor in Uptime Kuma | Detect resolver problems before devices start failing | 7 |
-| 6 | Separate smart home devices from servers | Limit what a compromised device can reach. An earlier attempt was unstable, so plan it and test one device group at a time | 11 |
-| 7 | Review Tailscale access rules | Restrict which devices can reach which services | 1, 2 |
-| 8 | Add sanitized compose files for the remaining services | Make the whole lab reproducible from this repo | 5, 8 |
+| 1 | Write a restore runbook and run a full restore drill | Decrypting a backup has been tested. A backup is only fully proven when a restore into a working service succeeds. The Raspberry Pi's copy should be part of the drill | 10 |
+| 2 | Keep a backup copy outside the house | The server, the external drive, and the Pi's copy all sit in the same home. Fire or theft could still take every copy | 10 |
+| 3 | Add a DNS health monitor in Uptime Kuma | Detect resolver problems on either Pi-hole before devices start failing | 7, 12 |
+| 4 | Separate smart home devices from servers | Limit what a compromised device can reach. An earlier attempt was unstable, so plan it and test one device group at a time | 11 |
+| 5 | Review Tailscale access rules | Restrict which devices can reach which services, now that the Pi is on the tailnet as well | 1, 2 |
+| 6 | Add sanitized compose files for the remaining services | Make the whole lab reproducible from this repo | 5, 8 |
 
 ## Done recently
 
+- **November 2026:** Brought the Raspberry Pi 4 back as the second Pi-hole and made it the router's secondary DNS. `nebula-sync` on the server pushes a full Teleporter sync from the primary every hour. Closes the old "unfiltered fallback" gap
+- **November 2026:** Added a second copy of all backups on separate hardware. The Pi pulls an encrypted mirror of the server's restic repository every night, with 30 days of protection against deletions upstream
+- **November 2026:** Added Paperless (nightly export) and Home Assistant (nightly backup over NFS) to the server's restic backups
+- **November 2026:** Wrote down the restic repository password, the password manager recovery code, and the Home Assistant backup key, and keep them off the server
+- **November 2026:** Patched the Pi (53 updates, new kernel and bootloader) and turned on automatic security updates
 - Closed all router port forwards and retired the self-managed WireGuard server
 - Moved Actual Budget off a public hostname and onto Tailscale Serve
 - Removed a container platform that obscured volume paths and moved its apps to plain compose files

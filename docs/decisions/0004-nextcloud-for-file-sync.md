@@ -19,4 +19,4 @@ Run Nextcloud in Docker with its data on the separate media drive, and reach it 
 
 **Costs**
 - Nextcloud is heavier than the simpler alternatives
-- Its data is not backed up to a second location yet (see [roadmap](../roadmap.md))
+- Its data is covered by the nightly restic backup and the Raspberry Pi's mirror, but every copy is still inside the house (see [roadmap](../roadmap.md))

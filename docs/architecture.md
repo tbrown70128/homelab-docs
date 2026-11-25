@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Repurposed laptop | Lab server | Ubuntu, Docker Compose, runs the Home Assistant VM |
 | External media drive | Bulk storage | Separate from the system disk, holds media, photos, and file sync data |
-| Raspberry Pi 4 | Planned secondary DNS node | Offline while a replacement drive ships |
+| Raspberry Pi 4 | Secondary DNS and backup copy | Raspberry Pi OS on a USB SSD. Runs the second Pi-hole and Unbound, joins the tailnet, and holds a nightly mirror of the server's encrypted backups |
 | Mesh router | Gateway and DHCP | Hands out the Pi-hole as primary DNS |
 | Managed switch | Wired connectivity | Available for future segmentation |
 
@@ -25,7 +25,7 @@ virsh dominfo <vm-name>
 
 Pi-hole, Unbound, and Tailscale run directly on the host. Home Assistant runs in the VM. All other services run in Docker, each defined in its own compose file.
 
-There is no file sharing service on the host. Large files are copied to the media drive over SFTP, which uses the same key-only SSH access as server administration.
+Large files are copied to the media drive over SFTP, which uses the same key-only SSH access as server administration. The only file share on the host is a single NFS export for Home Assistant's backups, limited to the Home Assistant VM's address by both the export rules and the host firewall. See [decision 0005](decisions/0005-nfs-share-for-home-assistant-backups.md).
 
 ## Service inventory
 
@@ -40,11 +40,13 @@ There is no file sharing service on the host. Large files are copied to the medi
 | Nextcloud | File sync and storage | Docker | Tailscale Serve (HTTPS) |
 | Vaultwarden | Password manager | Docker | Tailscale Serve (HTTPS) |
 | Actual Budget | Budgeting | Docker | Tailscale Serve (HTTPS) |
+| Paperless-ngx | Document archive | Docker | `.home` name |
 | Mealie | Recipes and meal planning | Docker | `.home` name |
 | Uptime Kuma | Availability monitoring | Docker | `.home` name |
 | Netdata | Host metrics | Docker | `.home` name |
 | MySpeed | Internet speed tests | Docker | `.home` name |
 | Homepage | Dashboard for the whole lab | Docker | `.home` name |
+| Backrest | Scheduled restic backups and their web interface | Docker | LAN |
 
 ## Reserved ports on the lab server
 
@@ -64,7 +66,9 @@ Port conflicts have caused an outage before (see the [incident write-up](inciden
 | 5216 | MySpeed | Speed tests |
 | 8080 | Nextcloud | Web interface |
 | 8222 | Vaultwarden | Localhost only, published through Tailscale Serve on 9443 |
+| 2049 | NFS | Home Assistant backup share. Firewall allows the Home Assistant VM only |
 | 8800 | Pi-hole | Web interface |
+| 9898 | Backrest | Web interface |
 | 9925 | Mealie | Web interface |
 | 15006 | Actual Budget | Web interface |
 | 19999 | Netdata | Web interface |
@@ -94,7 +98,7 @@ flowchart TB
       HA["Home Assistant OS VM"]
     end
 
-    Pi4["Raspberry Pi 4: offline, planned secondary DNS"]
+    Pi4["Raspberry Pi 4: secondary Pi-hole and backup copy"]
   end
 
   Phone -->|"Tailscale tunnel"| TS
@@ -107,4 +111,6 @@ flowchart TB
   TS -->|"routes LAN subnet"| NPM
   NPM --> Apps
   NPM --> HA
+  Router -->|"secondary DNS"| Pi4
+  Server -->|"nightly backup mirror"| Pi4
 ```
