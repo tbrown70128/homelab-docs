@@ -10,9 +10,13 @@ Work I know needs doing, roughly in priority order. Each item links to the contr
 | 4 | Separate smart home devices from servers | Limit what a compromised device can reach. An earlier attempt was unstable, so plan it and test one device group at a time | 11 |
 | 5 | Review Tailscale access rules | Restrict which devices can reach which services, now that the Pi is on the tailnet as well | 1, 2 |
 | 6 | Add sanitized compose files for the remaining services | Make the whole lab reproducible from this repo | 5, 8 |
+| 7 | Find the cause of the November server freeze | Watch memory use during the 08:00 UTC backup, and run a memory test if it freezes again. See the [incident write-up](incidents/2026-11-server-freeze-and-recovery-gaps.md) | 7 |
+| 8 | Run a real power-cut test | The clock-alarm wake was tested for real, but the low-battery power-off cycle has only had a dry run. It needs a test with the charger unplugged | 7 |
+| 9 | Decide on a backup exit node | The server is the only exit node, so devices using it lose internet when it's down | 7 |
 
 ## Done recently
 
+- **November 2026:** After an overnight server freeze, made the lab recover by itself: the Pi is a backup Tailscale subnet router, both hosts power back on after a power cut, and both run a network watchdog. See the [incident write-up](incidents/2026-11-server-freeze-and-recovery-gaps.md)
 - **November 2026:** Brought the Raspberry Pi 4 back as the second Pi-hole and made it the router's secondary DNS. `nebula-sync` on the server pushes a full Teleporter sync from the primary every hour. Closes the old "unfiltered fallback" gap
 - **November 2026:** Added a second copy of all backups on separate hardware. The Pi pulls an encrypted mirror of the server's restic repository every night, with 30 days of protection against deletions upstream
 - **November 2026:** Added Paperless (nightly export) and Home Assistant (nightly backup over NFS) to the server's restic backups

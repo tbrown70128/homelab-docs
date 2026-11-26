@@ -4,9 +4,9 @@
 
 | Device | Role | Notes |
 | --- | --- | --- |
-| Repurposed laptop | Lab server | Ubuntu, Docker Compose, runs the Home Assistant VM |
+| Repurposed laptop | Lab server | Ubuntu, Docker Compose, runs the Home Assistant VM. Its battery carries it through short power cuts; see [automatic recovery](#automatic-recovery) |
 | External media drive | Bulk storage | Separate from the system disk, holds media, photos, and file sync data |
-| Raspberry Pi 4 | Secondary DNS and backup copy | Raspberry Pi OS on a USB SSD. Runs the second Pi-hole and Unbound, joins the tailnet, and holds a nightly mirror of the server's encrypted backups |
+| Raspberry Pi 4 | Secondary DNS and backup copy | Raspberry Pi OS on a USB SSD in an Argon ONE M.2 case. Runs the second Pi-hole and Unbound, is the backup Tailscale subnet router, and holds a nightly mirror of the server's encrypted backups. The case is set to power on whenever it gets power |
 | Mesh router | Gateway and DHCP | Hands out the Pi-hole as primary DNS |
 | Managed switch | Wired connectivity | Available for future segmentation |
 
@@ -76,6 +76,19 @@ Port conflicts have caused an outage before (see the [incident write-up](inciden
 | 9443 | Tailscale Serve | Vaultwarden |
 | 10000 | Tailscale Serve | Nextcloud |
 
+## Automatic recovery
+
+The lab should come back by itself after the common failures, without anyone at the keyboard. See the [incident write-up](incidents/2026-11-server-freeze-and-recovery-gaps.md) for why each piece exists.
+
+| Failure | Lab server | Raspberry Pi |
+| --- | --- | --- |
+| Power cut | Runs on battery. At 20% it sets a 30-minute real-time clock alarm and powers off. Each time the alarm wakes it, it checks for AC power before starting any services, and powers off again if there's none. Back within about 30 minutes of power returning | Boots as soon as power returns (Argon case jumper set to "Always On") |
+| Hung network adapter | A watchdog resets the adapter after 3 minutes without reaching the router, and reboots after 10, at most 3 times a day. It resets the physical adapter, not the bridge, so the Home Assistant VM isn't disconnected | Same watchdog |
+| Internet down, router fine | Logged only. A reboot can't fix an ISP outage | Same |
+| Server down while I'm away | | Tailscale moves the LAN route to the Pi |
+
+Wake-on-LAN doesn't work on the server: the firmware only lets USB devices wake it from sleep, not from off, and its ethernet adapter is on a USB hub.
+
 ## Diagram
 
 ```mermaid
@@ -98,10 +111,11 @@ flowchart TB
       HA["Home Assistant OS VM"]
     end
 
-    Pi4["Raspberry Pi 4: secondary Pi-hole and backup copy"]
+    Pi4["Raspberry Pi 4: secondary Pi-hole, backup subnet router, backup copy"]
   end
 
   Phone -->|"Tailscale tunnel"| TS
+  Phone -.->|"failover when the server is down"| Pi4
   Phone -->|"Home Assistant app"| Cloud
   Cloud --> HA
   Router -->|"DHCP gives out DNS"| PiHole
