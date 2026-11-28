@@ -78,16 +78,22 @@ Port conflicts have caused an outage before (see the [incident write-up](inciden
 
 ## Automatic recovery
 
-The lab should come back by itself after the common failures, without anyone at the keyboard. See the [incident write-up](incidents/2026-11-server-freeze-and-recovery-gaps.md) for why each piece exists.
+The lab should come back by itself after the common failures, without anyone at the keyboard. See the incident write-ups on the [freeze](incidents/2026-11-server-freeze-and-recovery-gaps.md) and the [thermal shutdown](incidents/2026-11-server-thermal-shutdown.md) for why each piece exists.
 
 | Failure | Lab server | Raspberry Pi |
 | --- | --- | --- |
 | Power cut | Runs on battery. At 20% it sets a 30-minute real-time clock alarm and powers off. Each time the alarm wakes it, it checks for AC power before starting any services, and powers off again if there's none. Back within about 30 minutes of power returning | Boots as soon as power returns (Argon case jumper set to "Always On") |
 | Hung network adapter | A watchdog resets the adapter after 3 minutes without reaching the router, and reboots after 10, at most 3 times a day. It resets the physical adapter, not the bridge, so the Home Assistant VM isn't disconnected | Same watchdog |
-| Internet down, router fine | Logged only. A reboot can't fix an ISP outage | Same |
-| Server down while I'm away | | Tailscale moves the LAN route to the Pi |
+| Internet down, router fine | Logged only. A reboot can't fix an ISP outage | Logs the outage and posts it to Discord, with any alerts it couldn't send, once the connection is back |
+| CPU overheating | Discord alert at 90°C for 5 minutes or at 97°C, naming the top CPU users. At 98°C it shuts down cleanly and sets a 20-minute wake alarm | |
+| Sudden power-off (thermal cutoff, crash, power button) | A rolling clock alarm, kept 10 minutes ahead, powers it back on. A clean shutdown clears it, so deliberate shutdowns stay off. Stops after 3 unexpected power-offs in 6 hours | |
+| Hard freeze with power on | The Intel TCO hardware watchdog resets it after 60 seconds | |
+| Server down while I'm away | | Tailscale moves the LAN route to the Pi. The Pi posts down and back-up alerts to Discord |
+| Internet or house power down | Checks in with healthchecks.io every minute | Same. healthchecks.io alerts by email and Discord from outside the house when the check-ins stop |
 
 Wake-on-LAN doesn't work on the server: the firmware only lets USB devices wake it from sleep, not from off, and its ethernet adapter is on a USB hub.
+
+The clock alarm only wakes the server from a hard power-off if the firmware's RTC wake event is enabled. Linux only enables it during a clean shutdown, so the rolling-alarm script enables it itself.
 
 ## Diagram
 
