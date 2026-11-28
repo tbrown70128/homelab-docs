@@ -53,3 +53,14 @@ The lab server froze hard just before 4 AM Eastern and needed a manual power-on.
 - "Restart when the internet is down" causes reboot loops during an ISP outage. Only reboot when the fault is on the machine itself, and cap how often it can happen.
 - Wake-on-LAN depends on firmware, not just the network adapter. Check `/proc/acpi/wakeup` for which sleep states each device can wake the machine from.
 - An automatic recovery isn't real until it's been tested for real.
+
+## Follow-up: a second freeze
+
+Two days later the server froze the same way: the journal just stops, temperatures normal, charger connected. It had to be switched off by hand.
+
+- **Suspect found:** the server is wired-only, but its Wi-Fi card was logging PCIe correctable errors about 26 times a minute, with link power saving (ASPM) on. This card model is known for freezing Linux. It's now blacklisted and taken off the PCIe bus at every boot, and the errors stopped at once. Not proven, because the errors were constant.
+- **The hardware watchdog doesn't work on this laptop.** It was running and didn't reset this freeze, or a deliberate kernel crash afterwards.
+- **Replacement:** the kernel now panics on soft lockups, hard lockups and oopses, and reboots 10 seconds after a panic. A deliberate crash came back in 36 seconds with no one touching it.
+- **Alerting gap:** the Raspberry Pi's DNS goes through the server, so it couldn't send its "server down" alert until the server was back. It now falls back to public DNS. The outside check (healthchecks.io) alerted correctly.
+
+**Lessons:** a watchdog that reports "running" can still do nothing, so test it with a real hang. Monitoring that needs DNS from the machine it watches goes quiet exactly when it's needed.

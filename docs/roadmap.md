@@ -10,10 +10,12 @@ Work I know needs doing, roughly in priority order. Each item links to the contr
 | 4 | Separate smart home devices from servers | Limit what a compromised device can reach. An earlier attempt was unstable, so plan it and test one device group at a time | 11 |
 | 5 | Review Tailscale access rules | Restrict which devices can reach which services, now that the Pi is on the tailnet as well | 1, 2 |
 | 6 | Add sanitized compose files for the remaining services | Make the whole lab reproducible from this repo | 5, 8 |
-| 7 | Find the cause of the November server freeze | Watch memory use during the 08:00 UTC backup, and run a memory test if it freezes again. Temperatures were normal before it, so it wasn't heat. The new hardware watchdog should now reset a freeze like it by itself. See the [incident write-up](incidents/2026-11-server-freeze-and-recovery-gaps.md) | 7 |
+| 7 | Find the cause of the November server freeze | Watch memory use during the 08:00 UTC backup, and run a memory test if it freezes again. Temperatures were normal before it, so it wasn't heat. It froze the same way on Nov 28. The unused Wi-Fi card, which logged PCIe errors constantly, is now switched off as the top suspect, and the kernel reboots itself after a lockup. Watch whether it happens again See the [incident write-up](incidents/2026-11-server-freeze-and-recovery-gaps.md) | 7 |
 | 8 | Run a real power-cut test | The clock-alarm wake was tested for real, but the low-battery power-off cycle has only had a dry run. It needs a test with the charger unplugged | 7 |
 | 9 | Decide on a backup exit node | The server is the only exit node, so devices using it lose internet when it's down | 7 |
 | 10 | Improve the server's cooling | One busy core was enough to reach the 100°C thermal cutoff. Clean the fan and vents, and reconsider running it closed in a vertical stand. See the [thermal shutdown write-up](incidents/2026-11-server-thermal-shutdown.md) | 7 |
+| 11 | Physically remove the unused Wi-Fi card | It's switched off in software as the suspected cause of hard freezes. Removing it is the permanent fix | 7 |
+| 12 | Turn down Unbound's log level | It logs at debug level, which floods the journal and adds SSD writes | 7 |
 
 ## Done recently
 

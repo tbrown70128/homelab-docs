@@ -43,7 +43,7 @@ A Nextcloud background job got stuck in a loop and held one CPU core at 100% for
 | Alert in Discord when the CPU is at 90°C for 5 minutes or reaches 97°C, naming the top CPU users | Done; tested with simulated readings |
 | Shut down cleanly at 98°C with a 20-minute wake alarm, instead of hitting the hard cutoff | Done; dry-run tested |
 | Rolling wake alarm, so the server powers itself back on about 10 minutes after any sudden power-off. Deliberate shutdowns stay off, and it stops after 3 in 6 hours | Done; real power-button test failed, then passed after a fix |
-| Hardware watchdog, so a hard freeze resets the machine after 60 seconds | Done; confirmed active after a reboot |
+| Hardware watchdog, so a hard freeze resets the machine after 60 seconds | Didn't work: a later freeze and a deliberate crash both went un-reset. Replaced by reboot-on-panic, see [the freeze write-up](2026-11-server-freeze-and-recovery-gaps.md#follow-up-a-second-freeze) |
 | Raspberry Pi watches the server and posts down / back-up messages to Discord | Done; dry-run tested |
 | Pi records internet outages and sends them, with any alerts it couldn't send, once the connection is back | Done; tested against a local test webhook |
 | Outside monitoring (healthchecks.io) that alerts while the internet or house power is down | Done; both checks reporting |

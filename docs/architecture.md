@@ -87,8 +87,8 @@ The lab should come back by itself after the common failures, without anyone at 
 | Internet down, router fine | Logged only. A reboot can't fix an ISP outage | Logs the outage and posts it to Discord, with any alerts it couldn't send, once the connection is back |
 | CPU overheating | Discord alert at 90°C for 5 minutes or at 97°C, naming the top CPU users. At 98°C it shuts down cleanly and sets a 20-minute wake alarm | |
 | Sudden power-off (thermal cutoff, crash, power button) | A rolling clock alarm, kept 10 minutes ahead, powers it back on. A clean shutdown clears it, so deliberate shutdowns stay off. Stops after 3 unexpected power-offs in 6 hours | |
-| Hard freeze with power on | The Intel TCO hardware watchdog resets it after 60 seconds | |
-| Server down while I'm away | | Tailscale moves the LAN route to the Pi. The Pi posts down and back-up alerts to Discord |
+| Hard freeze with power on | The kernel reboots itself 10 seconds after a crash or lockup (soft/hard lockup and oops all set to panic). Tested: back in 36 seconds. The Intel TCO hardware watchdog is loaded but did not reset two freezes, so it isn't relied on. After a freeze longer than 10 minutes, the pending clock alarm makes one long press of the power button enough: it powers straight back on | |
+| Server down while I'm away | | Tailscale moves the LAN route to the Pi. The Pi posts down and back-up alerts to Discord, falling back to public DNS because its normal DNS goes through the server |
 | Internet or house power down | Checks in with healthchecks.io every minute | Same. healthchecks.io alerts by email and Discord from outside the house when the check-ins stop |
 
 Wake-on-LAN doesn't work on the server: the firmware only lets USB devices wake it from sleep, not from off, and its ethernet adapter is on a USB hub.
