@@ -15,7 +15,7 @@ Work I know needs doing, roughly in priority order. Each item links to the contr
 | 9 | Decide on a backup exit node | The server is the only exit node, so devices using it lose internet when it's down | 7 |
 | 10 | Improve the server's cooling | One busy core was enough to reach the 100°C thermal cutoff. Clean the fan and vents, and reconsider running it closed in a vertical stand. See the [thermal shutdown write-up](incidents/2026-11-server-thermal-shutdown.md) | 7 |
 | 11 | Physically remove the unused Wi-Fi card | It's switched off in software as the suspected cause of hard freezes. Removing it is the permanent fix | 7 |
-| 12 | Reserve the server's address in the router and make the network watchdog renew the DHCP lease before it reboots | The server now has a static address, but the router could still give that address to another device. Rebooting can't fix a router-side DHCP failure. See the [DHCP incident](incidents/2026-12-router-dhcp-lease-loss.md) | 7 |
+| 12 | Reserve the server's address in the router, and install the updated network watchdog on the Pi | The server now has a static address, but the router could still give that address to another device. The updated watchdog renews the DHCP lease instead of rebooting when the router's DHCP fails; it's on the server, but the Pi still runs the old version. See the [DHCP incident](incidents/2026-12-router-dhcp-lease-loss.md) | 7 |
 
 ## Done recently
 
