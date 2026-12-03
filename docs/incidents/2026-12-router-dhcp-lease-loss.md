@@ -22,7 +22,7 @@ The mesh router stopped answering DHCP. When the lab server's 2-hour lease expir
 The router's DHCP server stopped answering renewals, so the lease ran out. The cause on the router side isn't known.
 
 **Why the impact was larger than it needed to be:**
-- A server with fixed services depended on DHCP for its address.
+- A server with fixed services depended on DHCP for its address. It had a reservation on the router, but a reservation only helps while the router's DHCP is answering.
 - The watchdog's only remedies were an adapter reset and a reboot, and neither fixes a router-side problem.
 - Docker doesn't retry when a port binding fails, so containers bound to one specific address stay down if that address is missing at boot.
 
@@ -38,7 +38,7 @@ The router's DHCP server stopped answering renewals, so the lease ran out. The c
 | Action | Status |
 | --- | --- |
 | Static address on the server's bridge | Done |
-| Reserve that address in the router so it isn't handed to another device | Planned |
+| Keep the router's existing reservation for that address, so it isn't handed to another device | Done (already in place) |
 | Network watchdog: when the link is up and receiving traffic but there's no address, renew the lease instead of resetting or rebooting | Done |
 | Check the router for a firmware update or restart around the time of the outage | Planned |
 
