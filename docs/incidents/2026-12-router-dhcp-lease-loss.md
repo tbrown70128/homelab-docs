@@ -39,7 +39,7 @@ The router's DHCP server stopped answering renewals, so the lease ran out. The c
 | --- | --- |
 | Static address on the server's bridge | Done |
 | Reserve that address in the router so it isn't handed to another device | Planned |
-| Network watchdog: when the link is up and receiving traffic but there's no address, renew the lease instead of resetting or rebooting | Done on the server; the Pi is waiting |
+| Network watchdog: when the link is up and receiving traffic but there's no address, renew the lease instead of resetting or rebooting | Done |
 | Check the router for a firmware update or restart around the time of the outage | Planned |
 
 ## Lessons
