@@ -83,6 +83,7 @@ The lab should come back by itself after the common failures, without anyone at 
 | Failure | Lab server | Raspberry Pi |
 | --- | --- | --- |
 | Power cut | Runs on battery. At 20% it sets a 30-minute real-time clock alarm and powers off. Each time the alarm wakes it, it checks for AC power before starting any services, and powers off again if there's none. Back within about 30 minutes of power returning | Boots as soon as power returns (Argon case jumper set to "Always On") |
+| Router DHCP stops answering | The server uses a static address, so it keeps its address and route. Its DNS falls back from the local Pi-hole to the Pi, then a public resolver. See the [incident](incidents/2026-12-router-dhcp-lease-loss.md) | Still uses DHCP |
 | Hung network adapter | A watchdog resets the adapter after 3 minutes without reaching the router, and reboots after 10, at most 3 times a day. It resets the physical adapter, not the bridge, so the Home Assistant VM isn't disconnected | Same watchdog |
 | Internet down, router fine | Logged only. A reboot can't fix an ISP outage | Logs the outage and posts it to Discord, with any alerts it couldn't send, once the connection is back |
 | CPU overheating | Discord alert at 90°C for 5 minutes or at 97°C, naming the top CPU users. At 98°C it shuts down cleanly and sets a 20-minute wake alarm | |
